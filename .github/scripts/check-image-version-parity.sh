@@ -12,8 +12,9 @@
 # Checks, for the upstream commit contained in HEAD:
 #   (1) versions.env CATAPULT_IMAGE_VERSION is v<X>-<YYYYMMDD> where upstream pins
 #       symbolplatform/symbol-server:gcc-<X>;
-#   (2) versions.env REST_IMAGE_VERSION is v<Y>-<YYYYMMDD> where upstream pins
-#       symbolplatform/symbol-rest:<Y>;
+#   (2) versions.env REST_IMAGE_VERSION is v<Y>[.post<N>]-<YYYYMMDD> where upstream pins
+#       symbolplatform/symbol-rest:<Y> (`.post<N>` = NEMTUS re-release of the same upstream
+#       version, e.g. with a patched dependency lockfile);
 #   (3) shoestring.ini [images] mongo equals upstream's mongo (third-party, kept as-is);
 #   (4) the pinned ghcr.io/nemtus tags actually exist (anonymous registry query), unless
 #       SKIP_REGISTRY_CHECK=1.
@@ -69,8 +70,8 @@ esac
 case "${upstream_rest}" in
 symbolplatform/symbol-rest:*)
 	expected="v${upstream_rest#symbolplatform/symbol-rest:}"
-	[[ "${REST_IMAGE_VERSION}" =~ ^${expected//./\\.}-[0-9]{8}$ ]] ||
-		fail "REST_IMAGE_VERSION=${REST_IMAGE_VERSION} does not match upstream ${upstream_rest}; publish ghcr.io/nemtus/symbol-rest:${expected}-<YYYYMMDD> and bump versions.env"
+	[[ "${REST_IMAGE_VERSION}" =~ ^${expected//./\\.}(\.post[0-9]+)?-[0-9]{8}$ ]] ||
+		fail "REST_IMAGE_VERSION=${REST_IMAGE_VERSION} does not match upstream ${upstream_rest}; publish ghcr.io/nemtus/symbol-rest:${expected}[.post<N>]-<YYYYMMDD> and bump versions.env"
 	;;
 *) fail "unrecognised upstream [images] rest '${upstream_rest}' (upstream format drift?)" ;;
 esac
