@@ -47,9 +47,13 @@ mongo  = mongo:7.0.23
 - The `-<YYYYMMDD>` suffix identifies one **immutable** nemtus build of that upstream
   version. The unsuffixed `v<X>` tags also exist and point at the same digest, but they
   are mutable and must not be pinned here — see below.
+- An optional `.post<N>` before the date (e.g. `v2.5.2.post1-20261215`) marks a NEMTUS
+  **re-release** of the same upstream version built from newer NEMTUS source — e.g. a
+  patched dependency lockfile for a security advisory while upstream has not released a
+  fix. It still pairs with the same upstream version; pin the newest one.
 - The pinned versions must be built from the **same upstream release** that the synced
   upstream `shoestring.ini` pins (`symbolplatform/symbol-server:gcc-<X>` ->
-  `v<X>-<YYYYMMDD>`, `symbolplatform/symbol-rest:<Y>` -> `v<Y>-<YYYYMMDD>`), because
+  `v<X>-<YYYYMMDD>`, `symbolplatform/symbol-rest:<Y>` -> `v<Y>[.post<N>]-<YYYYMMDD>`), because
   upstream ships config that needs the new binaries (fork heights, `rest.json` schema) in
   the same commit as the image bump. `mirror-ci.yml`'s `image-version-parity` job
   (`.github/scripts/check-image-version-parity.sh`) fails a sync PR until the matching
